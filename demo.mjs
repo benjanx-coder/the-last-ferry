@@ -4,7 +4,11 @@ import {resolve,join} from 'node:path';
 import {createInterface} from 'node:readline';
 import assert from 'node:assert/strict';
 import {readCard,checkHit,reconcile} from './till.mjs';
+import {grade} from './grade.mjs';
 
+const grading=process.argv[2]==='grade';
+if(grading && process.argv.length!==4) throw Error('Usage: node demo.mjs grade answer.json');
+const answerPath=grading ? resolve(process.argv[3]) : null;
 process.chdir(import.meta.dirname);
 mkdirSync('.scratch',{recursive:true});
 const home=mkdtempSync(resolve('.scratch','run-'));
@@ -64,7 +68,7 @@ async function tool(name,args){
   return (await rpc('tools/call',{name,arguments:args})).structuredContent;
 }
 const timeout=setTimeout(()=>mcp.kill(),60000);
-const cards={},checks={};
+const cards={},checks={},objects={};
 try {
   await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'ferry',version:'1.0.0'}});
   mcp.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
@@ -80,13 +84,14 @@ try {
     assert.equal(cite.pack.stateRoot,pins.stateRoot);
     checkHit(read(file),hit,query);
     const {imageId,objectId,stateRoot}=hit;
+    objects[query]=objectId;
     const {content}=await tool('knolo_get',{imageId,objectId,stateRoot});
     const data=readCard(content,query);
     const key={ferryfare:'tariff',wharfbook:'wharf',pierbook:'pier'}[query];
     assert.deepEqual(data,readCard(readFileSync(join('cards',key,'SKILL.md'),'utf8'),query));
     cards[query]=data;
     checks[query]={verify,cite};
-    console.log(query,verify.integrity,cite.bundleSha256);
+    if(!grading)console.log(query,verify.integrity,cite.bundleSha256);
   }
 } finally {
   clearTimeout(timeout);mcp.stdin.end();mcp.kill();
@@ -96,4 +101,10 @@ const file=join(out,'report.json');
 if(build)save(file,{checks,result});
 assert.deepEqual({checks,result},read(file));
 assert.deepEqual(Object.values(result).map(x=>[x.gross,x.available,x.canBoard]),[[925,525,true],[925,475,false]]);
-console.table(Object.entries(result).map(([ledger,{balances,...rest}])=>({ledger,...balances,...rest})));
+if(grading){
+  const score=grade(read(answerPath),result,objects);
+  console.log(JSON.stringify(score));
+  if(!score.pass)process.exitCode=2;
+}else{
+  console.table(Object.entries(result).map(([ledger,{balances,...rest}])=>({ledger,...balances,...rest})));
+}

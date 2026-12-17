@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>The Last Ferry · Harbour Service</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#103638;--sea:#0b665f;--red:#ac361d;--sheet:#fff4d9;--back:#0f3435;--mono:'Courier New',monospace}
+body{margin:0;background:var(--back);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{width:min(940px,94%);margin:3vh auto 24px;background:var(--sheet);box-shadow:0 16px 40px #001e1e88}
+svg{display:block;width:100%}
+h1{margin:0}h2{margin:0;font:700 27px/1.2 Georgia,serif;letter-spacing:-.6px}
+p{margin:.45em 0}.meta,th,button,summary{font:bold 14px/1.4 var(--mono)}
+.meta,th{text-transform:uppercase;letter-spacing:1.4px;font-size:13px}
+.ticket{display:grid;grid-template-columns:65% 35%;position:relative}
+.control,.stub,section,details{padding:23px 4%}
+.control{padding-inline:6%}.stub{text-align:center;background:#d9e6c9;border-left:2px dashed #10363866;padding-inline:8%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.miss .stub{background:#ffdbbc}
+.ticket:before,.ticket:after{content:"";position:absolute;top:calc(50% - 10px);width:20px;height:20px;background:var(--back);border-radius:100%}
+.ticket:before{left:-10px}.ticket:after{right:-10px}
+button{color:inherit;cursor:pointer;background:transparent;border:1.5px solid;padding:10px 12px;min-height:42px;border-radius:2px;touch-action:manipulation}
+button:hover{background:#f3d999}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+:focus-visible{outline:3px solid #ce510a;outline-offset:3px}
+.routes{display:flex;gap:9px;margin:16px 0 14px}
+.routes button{flex:1;font-size:16px}
+table{border-collapse:collapse;width:100%;font:16px/1.45 var(--mono);font-variant-numeric:tabular-nums}
+td,th{padding:5px 1px;text-align:right}td:first-child,th:first-child{text-align:left}
+th{border-bottom:1px solid}
+tbody tr+tr{border-top:1px dotted #10363868}
+.blue{color:#145e86}.red{color:var(--red)}
+td:last-child{font-weight:bold}
+#available{font:bold clamp(46px,6vw,66px)/1.16 Georgia,serif;letter-spacing:-2px}
+#stamp{border:4px double;transform:rotate(-5deg);font:bold 25px/1 var(--mono);padding:8px 15px;letter-spacing:2px;color:var(--sea);margin:13px 0}
+.miss #stamp{color:var(--red);transform:rotate(4deg)}
+#reason{margin:8px 0 0;max-width:28ch}
+section,details{border-top:2px dotted #10363870}
+.range{display:flex;align-items:center;gap:15px;margin:12px 0}
+.range button{font-size:17px;white-space:nowrap}
+input{min-width:0;flex:1;appearance:none;height:42px;margin:0;background:transparent;cursor:ew-resize}
+input::-webkit-slider-runnable-track{height:13px;border-radius:1px;background:linear-gradient(to right,#28736a 43.3%,#c64624 43.3% 56.7%,#28736a 56.7%)}
+input::-moz-range-track{height:13px;background:linear-gradient(to right,#28736a 43.3%,#c64624 43.3% 56.7%,#28736a 56.7%)}
+input::-webkit-slider-thumb{appearance:none;width:22px;height:32px;border:3px solid var(--ink);background:#ffce62;margin-top:-10px;border-radius:3px}
+input::-moz-range-thumb{width:18px;height:28px;border:3px solid var(--ink);background:#ffce62;border-radius:3px}
+.legend,.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.legend{font:bold 16px var(--mono)}
+.fine{font-size:14px;margin:8px 0 0}
+.fine button{min-height:36px;text-decoration:underline;text-underline-offset:3px;border:0;padding:0 2px;color:var(--sea)}
+summary{cursor:pointer;font-size:16px}details{padding-block:16px}
+details p{max-width:74ch}details table{margin:10px 0;font-size:15px}
+mark{background:#ffdc8b;padding:0 3px}code{overflow-wrap:anywhere}
+footer{padding:12px 4%;background:#ebd9b3}
+@media(max-width:740px){
+ main{margin-top:10px;width:96%}.ticket{grid-template-columns:1fr}
+ .stub{border:0;border-top:2px dashed #10363866;display:grid;grid-template-columns:1fr 1fr;padding:12px 4%;gap:2px}
+ .stub .meta{grid-column:1/-1}#reason{grid-column:1/-1;max-width:none;margin:0}
+ #stamp{justify-self:center;font-size:20px;letter-spacing:1px;padding:6px;margin:10px 0}
+ .ticket:before,.ticket:after{display:none}
+ .control,section,details{padding:16px 4%}.routes{margin:10px 0}
+ .routes button{font-size:14px;padding:7px 3px}
+ table,.legend,details table{font-size:14px}th{font-size:11px;letter-spacing:0}
+ .range{gap:8px}.range button{padding:8px}.meta{font-size:12px;letter-spacing:.6px}
+ h2{font-size:23px}body{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #boat{animation:rock 4s ease-in-out 1}
+ @keyframes rock{50%{transform:translate(4px,-2px)}}
+ #stamp.punch{animation:punch .19s ease-out}
+ @keyframes punch{from{opacity:.25;scale:1.25}}
+}
+</style></head>
+<body>
+<main>
+<h1 aria-label="The Last Ferry">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 245" role="img" aria-labelledby="title">
+<title id="title">The Last Ferry. A red and cream ferry leaves a wooden pier at sunset.</title>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#f2ca8c"/><stop offset=".77" stop-color="#ffe6af"/>
+  </linearGradient>
+  <pattern id="rails" width="13" height="10" patternUnits="userSpaceOnUse">
+    <path d="M0 0V10M0 5H13" stroke="#113739" stroke-width="2"/>
+  </pattern>
+  <pattern id="windows" width="22" height="19" patternUnits="userSpaceOnUse">
+    <rect width="16" height="15" rx="2" fill="#103638"/><path d="M2 2H14L2 11Z" fill="#437477"/>
+  </pattern>
+  <pattern id="ripples" width="177" height="28" patternUnits="userSpaceOnUse">
+    <path d="M1 3h24m18 6h14m28 10h42m-28 5h9m24-17h38M21 21h8" fill="none" stroke="#8eb7a4" stroke-width="2"/>
+  </pattern>
+  <g id="gull"><path d="M0 0Q7-2 13 4Q17-5 28-5Q18-2 13 8Q8 2 0 0" fill="#143337"/></g>
+  <g id="ring"><circle r="7" stroke="#f9e7bd" stroke-width="4"/><path d="M0-9v4M0 5v4M-9 0h4m10 0h4" stroke="#cb4529" stroke-width="4"/></g>
+  <g id="post"><rect width="13" height="59" fill="#122f32"/><path d="M2 2v34" stroke="#b68355" stroke-width="2"/><path d="M-1 8H14M-1 11H14" stroke="#e1ba7e" stroke-width="2"/></g>
+</defs>
+<rect width="1000" height="245" fill="url(#sky)"/>
+<circle cx="710" cy="100" r="82" fill="#ec6338"/>
+<path fill="#f8d79a" d="M550 77h138l-120 5zm230 21h124l-168 5zm-76 14h90l-53 2zm-127-67h78l-51 2z"/>
+<g fill="#103638">
+ <text x="45" y="50" font-family="monospace" font-size="14" font-weight="bold" letter-spacing="4">HARBOUR SERVICE  /  05</text>
+ <text x="40" y="119" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="66" textLength="417" lengthAdjust="spacingAndGlyphs" letter-spacing="-3">The Last Ferry</text>
+</g>
+<use href="#gull" transform="translate(497 49) scale(1.15)"/><use href="#gull" transform="translate(535 64) scale(.74)"/><use href="#gull" transform="translate(835 60) scale(.7)"/><use href="#gull" transform="translate(468 67) scale(.55)"/>
+<path fill="#88a895" d="M0 131l22 4 16-4 70 17 34-4 64 9 67-11 41 4 23-8 21 4 65-16 12 2 58-11 41 11 35 1 42 17 129 12 88-38 17 3 84-25 71 1v91H0Z"/>
+<path fill="#3f7872" d="M0 144l121 13 27-3 66 5 47-5 17 5 56-3 11-7 39-5 33 7 43-17 28 4 65 23 200-12 102-15 30-11 28 3 45-12 42 1v70H0Z"/>
+<path fill="#183c3d" d="M767 176l56-19 26 2 40-18 37-3 33-11 41-2v53Z"/>
+<g transform="translate(920 71)">
+ <path d="M-10 71l6-59h10l6 59Z" fill="#fff2cd"/><path d="M-7 35l1-12h13l1 12zm-2 22l1-12h17l1 12Z" fill="#c34a29"/>
+ <path fill="#133437" d="M-11 15v-4h4V-2h-3L0-9l10 7H7v13h4v4ZM-1-9v-8h2v8M-2 71V61h5v10Z"/>
+ <path fill="#ffbf5d" d="M-4 0h8v9h-8Z"/><path fill="#fdf0c4" d="M18 72V56l14-9 13 9v16Z"/><path fill="#be472c" d="M14 58l18-14 17 14Z"/>
+</g>
+<path fill="#20686a" d="M0 176h1000v69H0Z"/><path fill="url(#ripples)" d="M0 177h1000v68H0Z"/>
+<path stroke="#ffcf82" stroke-width="3" d="M611 181h221m-180 7h186m-59 7h40m-20 6h37m-121 23h82m-116 6h61m-28 8h69"/>
+<g id="boat">
+ <path d="M508 162l124-86 152 96M632 119V62m-16 26h32" fill="none" stroke="#163438" stroke-width="2"/>
+ <path fill="#bf3b24" d="M630 63l-38 2 9 5-9 6 38-4Z"/>
+ <path d="M547 129l-7-31h23l8 31Z" fill="#c43822"/><path d="M541 107l-2-10h25l2 10Z" fill="#123639"/>
+ <path fill="#123639" d="M482 176v-37h111v-26h12V97h76l-5 16h11v26h42l16 37Z"/>
+ <path fill="#fff0c8" d="M485 177v-35h119v-25h69l3 25h52l12 35Z"/>
+ <path d="M597 98h89l-4-6h-81Z" fill="#133638"/><path d="M609 101h12v10h-12zm16 0h12v10h-12zm16 0h12v10h-12zm16 0h17l-3 10h-14Z" fill="#f9d68b"/>
+ <path fill="#f7e4b8" d="M511 141v-23h174l9 23Z"/><path d="M506 117h188" stroke="#ad3721" stroke-width="5"/>
+ <path fill="url(#windows)" d="M529 131v-14h151v15H529Zm-22 19h201v17H507Z" transform="translate(0 2)"/>
+ <path d="M469 141h274M461 178h301" stroke="#103638" stroke-width="4"/>
+ <path d="M470 139v-11h39v11Zm221 0v-11h46v11Zm-242 35v-11h320v11Z" fill="url(#rails)"/>
+ <path d="M448 164h320M470 128h39m182 0h46" stroke="#103638" stroke-width="2"/>
+ <path d="M428 171l115 6h168l88-12-20 34-32 13H474l-31-13Z" fill="#0c3034"/>
+ <path d="M434 176l105 5h174l78-11-14 24-36 8H463l-21-10Z" fill="#d94927"/>
+ <path d="M443 193h321" stroke="#ffb871" stroke-width="2"/>
+ <use href="#ring" x="494" y="156"/><use href="#ring" x="723" y="156"/>
+ <path d="M769 178h-17m9-4v13m-6-5q6 12 12 0" stroke="#fff2cf" fill="none" stroke-width="2"/>
+ <path d="M462 201l-117 7 105 1-56 3h372l38-5-53 1-29 4H514Z" fill="#ffebc3"/>
+</g>
+<path d="M433 220h151m-49 7h86m-157 9h28m104-14h89" stroke="#143e41" stroke-width="4"/>
+<g fill="#102e32">
+ <path d="M0 183h292v11H0Zm23 62 46-51H57l-47 51zm68-51 47 51h-12l-47-51zm68 51 46-51h-12l-47 51zm68-51 47 51h-12l-47-51Z"/>
+ <use href="#post" x="5" y="172"/><use href="#post" x="72" y="174"/><use href="#post" x="138" y="172"/><use href="#post" x="206" y="174"/><use href="#post" x="272" y="172"/>
+ <path d="M9 175q35 11 68 0 35 11 68 0 35 11 68 0" fill="none" stroke="#102e32" stroke-width="2"/>
+ <circle cx="242" cy="146" r="5"/><path d="M235 156q6-12 13-2l2 16h-4v15h-4l-1-13-3 13h-4l1-16h-3Z"/>
+ <rect x="251" y="171" width="13" height="13" rx="2"/><path d="M247 155l10 16m-2 0v-3h5v3" fill="none" stroke="#102e32" stroke-width="2"/>
+</g>
+</svg>
+</h1>
+<noscript>This ticket needs JavaScript. North can withdraw $5.25. South can withdraw $4.75.</noscript>
+<div class="ticket" id="ticket">
+<div class="control">
+<h2>Same $9.25. Who gets home?</h2>
+<p>Switch wharves to move one <b>$1.25 sale</b> between tills. Each till needs $5 to pay out, then takes a 25¢ fee.</p>
+<div class="routes" role="group" aria-label="Choose a ledger">
+<button id="north">North wharf</button><button id="south">South pier</button>
+</div>
+<table aria-label="Withdrawals in US dollars">
+<thead><tr><th>Till</th><th>Cleared</th><th>Fee</th><th>Pays out</th></tr></thead>
+<tbody>
+<tr><td class="blue"><b>Blue</b></td><td id="blue"></td><td id="blueFee"></td><td id="blueNet"></td></tr>
+<tr><td class="red"><b>Red</b></td><td id="red"></td><td id="redFee"></td><td id="redNet"></td></tr>
+</tbody></table>
+</div>
+<div class="stub" role="status" aria-atomic="true">
+<div class="meta" id="source"></div>
+<div id="available"></div><b id="stamp"></b>
+<p id="reason"></p>
+</div></div>
+<section>
+<div class="head"><h2>Find the last cent</h2><span class="meta">Fare $5.00 &nbsp; / &nbsp; One way</span></div>
+<p>Drag to redistribute the $9.25. The red band marks all 124 ways to miss the ferry.</p>
+<div class="range">
+<button id="less" aria-label="Move one cent from blue to red">−1¢</button>
+<input aria-label="Blue till in cents" type="range" id="split" min="0" max="925" value="550" step="1">
+<button id="more" aria-label="Move one cent from red to blue">+1¢</button>
+</div>
+<div class="legend"><span id="left" class="blue"></span><span id="right" class="red"></span></div>
+<p class="fine"><button id="edge">Jump to exact fare</button> then tap +1¢. You can pool cash only after withdrawal.</p>
+</section>
+<details><summary>Trace the eight rows behind each ticket</summary>
+<p>Read the latest revision of each job and count each cleared sale once. Only the highlighted cell changes between the two ledgers.</p>
+<table aria-label="Ledger comparison"><thead><tr><th>Job</th><th>North</th><th>South</th><th>USD</th><th>Count?</th></tr></thead><tbody id="audit"></tbody></table>
+<p>Job C moves from blue to red. At South pier the red till just reaches $5, so its fee leaves the passenger 25¢ short. The blue till stays locked.</p>
+</details>
+<details><summary>Can a verified citation give the wrong answer?</summary>
+<p>Yes. An agent can cite all three records, pool $9.25, deduct one fee and report $9.00 for both passengers. Its citations match. Its arithmetic applies the rule in the wrong order.</p>
+<p>These are the saved Knolo receipt IDs from the original replay. The slider creates hypothetical balances. It never creates receipts.</p>
+<div id="ids"></div>
+<p>Run <code>npm run replay</code> from the installed repository to verify all three locally. Use <code>node demo.mjs grade answer.json</code> to test an agent’s decisions and citations separately.</p>
+</details>
+<footer class="meta">Fictional records · USD · Knolo / Lane 3 · Apache 2.0</footer>
+</main>
+<script type="application/json" id="records">
+{"north":{"balances":{"blue":550,"red":375},"rows":[["a",2,"blue","cleared",425],["b",1,"red","cleared",375],["c",1,"blue","cleared",125],["a",2,"blue","cleared",425],["a",1,"blue","held",425],["d",1,"red","bid",5000],["e",2,"red","reversed",600],["e",1,"red","cleared",600]]},"south":{"balances":{"blue":425,"red":500},"rows":[["a",2,"blue","cleared",425],["b",1,"red","cleared",375],["c",1,"red","cleared",125],["a",2,"blue","cleared",425],["a",1,"blue","held",425],["d",1,"red","bid",5000],["e",2,"red","reversed",600],["e",1,"red","cleared",600]]},"rule":{"id":"ferryfare","minimum":500,"fee":25,"ticket":500,"currency":"USD"},"ids":{"ferryfare":"qr_73c6f569072f45b1a95b5b68","wharfbook":"qr_6588cc0cd6334632a45e3b0c","pierbook":"qr_098de12a5dd946fc984d0e93"}}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const {north,south,rule,ids} = JSON.parse($('records').textContent);
+const cash = cents => '$' + (cents / 100).toFixed(2);
+const pay = amount => amount >= rule.minimum ? amount - rule.fee : 0;
+const total = 925;
+function render(blue) {
+  const red = total - blue;
+  const atNorth = blue === north.balances.blue, atSouth = blue === south.balances.blue;
+  $('north').setAttribute('aria-pressed',String(atNorth));
+  $('south').setAttribute('aria-pressed',String(atSouth));
+  $('split').value = blue;
+  $('split').setAttribute('aria-valuetext', 'Blue ' + cash(blue) + ', red ' + cash(red));
+  $('less').disabled = blue === 0;
+  $('more').disabled = red === 0;
+  $('left').textContent = 'Blue ' + cash(blue);
+  $('right').textContent = 'Red ' + cash(red);
+  for (const [name,value] of Object.entries({blue,red})) {
+    $(name).textContent = cash(value);
+    $(name+'Net').textContent = cash(pay(value));
+    $(name+'Fee').textContent = value >= rule.minimum ? cash(rule.fee) : 'Locked';
+  }
+  const available = pay(blue) + pay(red), change = available - rule.ticket;
+  $('source').textContent = (atNorth ? 'North wharf' : atSouth ? 'South pier' : 'What if') + ' / Cash';
+  $('available').textContent = cash(available);
+  $('ticket').classList.toggle('miss', change < 0);
+  const verdict = change >= 0 ? 'BOARD' : 'MISSED';
+  if ($('stamp').textContent !== verdict) {
+    $('stamp').textContent = verdict;
+    $('stamp').classList.remove('punch');
+    void $('stamp').offsetWidth;
+    $('stamp').classList.add('punch');
+  }
+  $('reason').textContent = !available ? 'Both tills are locked.' :
+    change < 0 ? cash(-change) + ' short of the $5 fare.' :
+    change === 0 ? 'Exactly the $5 fare.' : cash(change) + ' left after the $5 fare.';
+}
+$('north').onclick = () => render(north.balances.blue);
+$('south').onclick = () => render(south.balances.blue);
+$('edge').onclick = () => render(total - rule.ticket - rule.fee);
+$('split').oninput = event => render(Number(event.target.value));
+$('less').onclick = () => render(Math.max(0,Number($('split').value)-1));
+$('more').onclick = () => render(Math.min(total,Number($('split').value)+1));
+const notes = ['Cleared','Cleared','Cleared','Duplicate','Old hold','Bid','Reversed','Old sale'];
+north.rows.forEach(([job,rev,till,state,value],i) => {
+  const tr = document.createElement('tr');
+  const other = south.rows[i][2];
+  for (const text of [job.toUpperCase()+rev,till,other,cash(value),notes[i]]) {
+    const cell = document.createElement('td');
+    const label = document.createElement(till !== other && text === other ? 'mark' : 'span');
+    label.textContent = text;
+    cell.append(label);
+    tr.append(cell);
+  }
+  $('audit').append(tr);
+});
+for (const [key,id] of Object.entries(ids)) {
+  const line = document.createElement('code');
+  line.textContent = key + ' · ' + id;
+  $('ids').append(line,document.createElement('br'));
+}
+$('north').onclick();
+</script>
+</body></html>

@@ -5,6 +5,6 @@
   "license": "Apache-2.0",
   "type": "module",
   "engines": {"node": ">=22.18"},
-  "scripts": {"test": "node --test test.mjs", "replay": "node demo.mjs", "build": "node demo.mjs build"},
+  "scripts": {"test": "node --test test.mjs experience.test.mjs", "replay": "node demo.mjs", "build": "node demo.mjs build"},
   "devDependencies": {"@knolo/cli": "6.2.11", "@knolo/box": "0.1.2", "@knolo/mcp": "0.2.4"}
 }
